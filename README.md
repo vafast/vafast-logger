@@ -101,3 +101,7 @@ try {
 ## License
 
 MIT
+
+## Web 打包
+
+边缘运行时打包请启用 Pino 的 browser 入口。Web 环境使用基础日志输出，pino-pretty 依赖 Node 的 transport。

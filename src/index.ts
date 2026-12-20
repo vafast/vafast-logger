@@ -19,6 +19,9 @@
 import pino from 'pino'
 import type { Logger, LoggerOptions } from 'pino'
 
+// Only the Node build of Pino supports transport targets.
+const supportsTransport = !!globalThis.process?.versions?.node && !('Deno' in globalThis)
+
 // ============ Types ============
 
 export interface LoggerConfig {
@@ -62,7 +65,7 @@ export function createLogger(config: LoggerConfig = {}): Logger {
   const {
     name,
     level = 'info',
-    production = process.env.NODE_ENV === 'production',
+    production = !supportsTransport || globalThis.process?.env?.NODE_ENV === 'production',
     pretty = true,
     pinoOptions = {},
   } = config
@@ -74,7 +77,7 @@ export function createLogger(config: LoggerConfig = {}): Logger {
   }
 
   // 非生产环境启用美化输出
-  if (!production && pretty) {
+  if (!production && pretty && supportsTransport) {
     options.transport = {
       target: 'pino-pretty',
       options: {
